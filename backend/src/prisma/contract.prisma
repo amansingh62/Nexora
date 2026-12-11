@@ -1,0 +1,25 @@
+// use prisma-8
+
+model User {
+  id          String        @id @onCreate(uuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+
+  createdAt    DateTime      @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+  id String @id @onCreate(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
