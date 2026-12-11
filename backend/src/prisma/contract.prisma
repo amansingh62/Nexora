@@ -1,19 +1,52 @@
 // use prisma-8
+enum WalletStatus {
+  ACTIVE
+  FROZEN
+}
+
+enum LedgerAccountType {
+  USER_AVAILABLE
+  USER_LOCKED
+}
+
+enum LedgerTransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  INTERNAL_TRANSFER
+  ORDER_LOCK
+  ORDER_UNLOCK
+  TRADE
+  FEE
+  ADJUSTMENT
+}
+
+enum LedgerEntrySide {
+  DEBIT
+  CREDIT
+}
+
+enum LedgerTransactionStatus {
+  POSTED
+  REVERSED
+}
 
 model User {
-  id          String        @id @onCreate(uuid())
-  email        String        @unique
-  name         String
-  passwordHash String
+  id             String             @id @onCreate(uuid())
+  email          String             @unique
+  name           String
+  passwordHash   String
 
-  createdAt    DateTime      @default(now()) @onCreate(now())
-  updatedAt    temporal.UpdatedAt
+  createdAt      DateTime           @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
 
-  refreshTokens RefreshToken[]
+  refreshTokens  RefreshToken[]
+
+  wallets        Wallet[]
+  ledgerAccounts LedgerAccount[]
 }
 
 model RefreshToken {
-  id String @id @onCreate(uuid())
+  id        String   @id @onCreate(uuid())
   token     String   @unique
   userId    String
   expiresAt DateTime
@@ -22,4 +55,99 @@ model RefreshToken {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model Asset {
+  id             String             @id @onCreate(uuid())
+
+  name           String
+  symbol         String             @unique
+  decimals       Int                @default(18)
+
+  isActive       Boolean            @default(true)
+  isDepositable  Boolean            @default(true)
+  isWithdrawable Boolean            @default(true)
+
+  createdAt      DateTime           @default(now())
+  updatedAt      temporal.UpdatedAt
+
+  wallets        Wallet[]
+  ledgerAccounts LedgerAccount[]
+}
+
+model Wallet {
+  id        String                @id @onCreate(uuid())
+  userId    String
+  assetId   String
+
+  available NumericString(36, 18) @default(0)
+  locked    NumericString(36, 18) @default(0)
+
+  status    WalletStatus          @default(ACTIVE)
+
+  createdAt DateTime              @default(now())
+  updatedAt temporal.UpdatedAt
+
+  user      User                  @relation(fields: [userId], references: [id])
+  asset     Asset                 @relation(fields: [assetId], references: [id])
+
+  @@unique([userId, assetId])
+  @@index([userId])
+  @@index([assetId])
+}
+
+model LedgerAccount {
+  id        String            @id @onCreate(uuid())
+  code      String
+  assetId   String
+  type      LedgerAccountType
+
+  userId    String?
+
+  createdAt DateTime          @default(now())
+
+  asset     Asset             @relation(fields: [assetId], references: [id])
+  user      User?             @relation(fields: [userId], references: [id])
+
+  entries   LedgerEntry[]
+
+  @@unique([code, assetId])
+  @@index([userId, assetId])
+  @@index([type, assetId])
+}
+
+model LedgerTransaction {
+  id          String                  @id @onCreate(uuid())
+
+  referenceId String                  @unique
+  type        LedgerTransactionType
+  status      LedgerTransactionStatus @default(POSTED)
+
+  description String?
+
+  createdAt   DateTime                @default(now())
+
+  entries     LedgerEntry[]
+
+  @@index([type, createdAt])
+  @@index([createdAt])
+}
+
+model LedgerEntry {
+  id                  String                @id @onCreate(uuid())
+
+  ledgerTransactionId String
+  ledgerAccountId     String
+
+  side                LedgerEntrySide
+  amount              NumericString(36, 18)
+
+  createdAt           DateTime              @default(now())
+
+  ledgerTransaction   LedgerTransaction     @relation(fields: [ledgerTransactionId], references: [id])
+
+  ledgerAccount       LedgerAccount         @relation(fields: [ledgerAccountId], references: [id])
+
+  @@index([ledgerTransactionId])
+  @@index([ledgerAccountId, createdAt])
 }
