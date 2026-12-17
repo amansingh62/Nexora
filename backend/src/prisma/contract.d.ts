@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'904f82183b90ba4a77b43fe165fd0e6f53a6bf52795b1a7050b1f51a6aa3620c'>;
+  StorageHashBase<'a04d22588611cf7f10fca2a5181c9dbc4e50c5d0035148f14692df82133b1309'>;
 export type ExecutionHash =
   ExecutionHashBase<'ca3744e92a50fa92f01af5b04799644700749fd692087312f379f43f97522daf'>;
 export type ProfileHash =
@@ -475,7 +475,9 @@ export namespace Models {
     quantityPrecision: FieldOutputTypes['public']['TradingPair']['quantityPrecision'];
     quoteAssetId: FieldOutputTypes['public']['TradingPair']['quoteAssetId'];
     status: FieldOutputTypes['public']['TradingPair']['status'];
+    stepSize: FieldOutputTypes['public']['TradingPair']['stepSize'];
     symbol: FieldOutputTypes['public']['TradingPair']['symbol'];
+    tickSize: FieldOutputTypes['public']['TradingPair']['tickSize'];
     updatedAt: FieldOutputTypes['public']['TradingPair']['updatedAt'];
     baseAsset: public_Asset;
     quoteAsset: public_Asset;
@@ -995,10 +997,24 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly stepSize: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 36; readonly scale: 18 };
+                  readonly many: false;
+                };
                 readonly symbol: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tickSize: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 36; readonly scale: 18 };
                   readonly many: false;
                 };
                 readonly updatedAt: {
@@ -1715,9 +1731,25 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly stepSize: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 36; readonly scale: 18 };
+                };
+              };
               readonly symbol: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tickSize: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 36; readonly scale: 18 };
+                };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -1767,7 +1799,9 @@ type ContractBase = Omit<
                 readonly quantityPrecision: { readonly column: 'quantityPrecision' };
                 readonly quoteAssetId: { readonly column: 'quoteAssetId' };
                 readonly status: { readonly column: 'status' };
+                readonly stepSize: { readonly column: 'stepSize' };
                 readonly symbol: { readonly column: 'symbol' };
+                readonly tickSize: { readonly column: 'tickSize' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };

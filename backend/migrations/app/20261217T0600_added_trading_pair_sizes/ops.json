@@ -1,0 +1,168 @@
+[
+  {
+    "id": "column.TradingPair.stepSize",
+    "label": "Add column stepSize to TradingPair",
+    "summary": "Adds column stepSize to table TradingPair",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TradingPair"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"stepSize\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TradingPair",
+          "stepSize"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"stepSize\" on \"TradingPair\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"stepSize\"",
+        "sql": "ALTER TABLE \"public\".\"TradingPair\" ADD COLUMN \"stepSize\" numeric(36,18) DEFAULT (0) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"stepSize\"",
+        "sql": "ALTER TABLE \"public\".\"TradingPair\" ALTER COLUMN \"stepSize\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"stepSize\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TradingPair",
+          "stepSize"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"stepSize\" on \"TradingPair\""
+        }
+      },
+      {
+        "description": "verify column \"stepSize\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "TradingPair",
+          "stepSize",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"stepSize\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "TradingPair",
+          "stepSize"
+        ]
+      },
+      {
+        "description": "verify column \"stepSize\" has type \"numeric(36,18)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "TradingPair",
+          "stepSize",
+          "numeric(36,18)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.TradingPair.tickSize",
+    "label": "Add column tickSize to TradingPair",
+    "summary": "Adds column tickSize to table TradingPair",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TradingPair"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"tickSize\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TradingPair",
+          "tickSize"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"tickSize\" on \"TradingPair\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"tickSize\"",
+        "sql": "ALTER TABLE \"public\".\"TradingPair\" ADD COLUMN \"tickSize\" numeric(36,18) DEFAULT (0) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"tickSize\"",
+        "sql": "ALTER TABLE \"public\".\"TradingPair\" ALTER COLUMN \"tickSize\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"tickSize\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TradingPair",
+          "tickSize"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"tickSize\" on \"TradingPair\""
+        }
+      },
+      {
+        "description": "verify column \"tickSize\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "TradingPair",
+          "tickSize",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"tickSize\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "TradingPair",
+          "tickSize"
+        ]
+      },
+      {
+        "description": "verify column \"tickSize\" has type \"numeric(36,18)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "TradingPair",
+          "tickSize",
+          "numeric(36,18)"
+        ]
+      }
+    ]
+  }
+]

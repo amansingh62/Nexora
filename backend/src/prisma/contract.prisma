@@ -176,6 +176,9 @@ model TradingPair {
 
   status            TradingPairStatus     @default(ACTIVE)
 
+  tickSize          NumericString(36, 18)
+  stepSize          NumericString(36, 18)
+
   createdAt         DateTime              @default(now())
   updatedAt         temporal.UpdatedAt
 

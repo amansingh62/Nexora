@@ -830,11 +830,33 @@
                   "plane": "domain"
                 }
               },
+              "stepSize": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              },
               "symbol": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "tickSize": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
                 }
               },
               "updatedAt": {
@@ -911,8 +933,14 @@
                 "status": {
                   "column": "status"
                 },
+                "stepSize": {
+                  "column": "stepSize"
+                },
                 "symbol": {
                   "column": "symbol"
+                },
+                "tickSize": {
+                  "column": "tickSize"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -1824,10 +1852,28 @@
                     "plane": "storage"
                   }
                 },
+                "stepSize": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                },
                 "symbol": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "tickSize": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -2196,7 +2242,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "904f82183b90ba4a77b43fe165fd0e6f53a6bf52795b1a7050b1f51a6aa3620c"
+    "storageHash": "a04d22588611cf7f10fca2a5181c9dbc4e50c5d0035148f14692df82133b1309"
   },
   "execution": {
     "executionHash": "ca3744e92a50fa92f01af5b04799644700749fd692087312f379f43f97522daf",
