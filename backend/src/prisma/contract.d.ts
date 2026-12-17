@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3035bc46fad00b3d96b5b89c3e375218ff91365715c71d25f48fa528fb85a1b3'>;
+  StorageHashBase<'904f82183b90ba4a77b43fe165fd0e6f53a6bf52795b1a7050b1f51a6aa3620c'>;
 export type ExecutionHash =
-  ExecutionHashBase<'605327712a7e82a63bbd41b8d37c296793f931dea2ac21c73c46c4c97956e89b'>;
+  ExecutionHashBase<'ca3744e92a50fa92f01af5b04799644700749fd692087312f379f43f97522daf'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -308,6 +308,12 @@ type FieldTypeOverrides = {
             | 'ADJUSTMENT';
         };
       };
+      readonly TradingPair: {
+        readonly status: {
+          readonly output: 'ACTIVE' | 'PAUSED' | 'DISABLED';
+          readonly input: 'ACTIVE' | 'PAUSED' | 'DISABLED';
+        };
+      };
       readonly Wallet: {
         readonly status: {
           readonly output: 'ACTIVE' | 'FROZEN';
@@ -370,6 +376,12 @@ type ColumnTypeOverrides = {
           | 'ADJUSTMENT';
       };
     };
+    readonly TradingPair: {
+      readonly status: {
+        readonly output: 'ACTIVE' | 'PAUSED' | 'DISABLED';
+        readonly input: 'ACTIVE' | 'PAUSED' | 'DISABLED';
+      };
+    };
     readonly Wallet: {
       readonly status: {
         readonly output: 'ACTIVE' | 'FROZEN';
@@ -404,9 +416,12 @@ export namespace Models {
     name: FieldOutputTypes['public']['Asset']['name'];
     symbol: FieldOutputTypes['public']['Asset']['symbol'];
     updatedAt: FieldOutputTypes['public']['Asset']['updatedAt'];
+    baseTradingPairs: public_TradingPair[];
     ledgerAccounts: public_LedgerAccount[];
+    quoteTradingPairs: public_TradingPair[];
     wallets: public_Wallet[];
-    readonly [RelationKeys]?: 'ledgerAccounts' | 'wallets';
+    readonly [RelationKeys]?:
+      'baseTradingPairs' | 'ledgerAccounts' | 'quoteTradingPairs' | 'wallets';
   };
   export type public_LedgerAccount = {
     assetId: FieldOutputTypes['public']['LedgerAccount']['assetId'];
@@ -450,6 +465,22 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_TradingPair = {
+    baseAssetId: FieldOutputTypes['public']['TradingPair']['baseAssetId'];
+    createdAt: FieldOutputTypes['public']['TradingPair']['createdAt'];
+    id: FieldOutputTypes['public']['TradingPair']['id'];
+    minNotional: FieldOutputTypes['public']['TradingPair']['minNotional'];
+    minQuantity: FieldOutputTypes['public']['TradingPair']['minQuantity'];
+    pricePrecision: FieldOutputTypes['public']['TradingPair']['pricePrecision'];
+    quantityPrecision: FieldOutputTypes['public']['TradingPair']['quantityPrecision'];
+    quoteAssetId: FieldOutputTypes['public']['TradingPair']['quoteAssetId'];
+    status: FieldOutputTypes['public']['TradingPair']['status'];
+    symbol: FieldOutputTypes['public']['TradingPair']['symbol'];
+    updatedAt: FieldOutputTypes['public']['TradingPair']['updatedAt'];
+    baseAsset: public_Asset;
+    quoteAsset: public_Asset;
+    readonly [RelationKeys]?: 'baseAsset' | 'quoteAsset';
+  };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
@@ -484,6 +515,7 @@ export declare const models: {
     LedgerEntry: Models.public_LedgerEntry;
     LedgerTransaction: Models.public_LedgerTransaction;
     RefreshToken: Models.public_RefreshToken;
+    TradingPair: Models.public_TradingPair;
     User: Models.public_User;
     Wallet: Models.public_Wallet;
   };
@@ -899,6 +931,136 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly TradingPair: {
+              columns: {
+                readonly baseAssetId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly minNotional: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 36; readonly scale: 18 };
+                  readonly many: false;
+                };
+                readonly minQuantity: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 36; readonly scale: 18 };
+                  readonly many: false;
+                };
+                readonly pricePrecision: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly quantityPrecision: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly quoteAssetId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ACTIVE'>;
+                  };
+                  readonly many: false;
+                };
+                readonly symbol: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['baseAssetId', 'quoteAssetId'] },
+                { readonly columns: readonly ['symbol'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'TradingPair_baseAssetId_idx_fd59202c';
+                  readonly prefix: 'TradingPair_baseAssetId_idx';
+                  readonly columns: readonly ['baseAssetId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TradingPair_quoteAssetId_idx_eb6147b6';
+                  readonly prefix: 'TradingPair_quoteAssetId_idx';
+                  readonly columns: readonly ['quoteAssetId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TradingPair_status_idx_e98638ab';
+                  readonly prefix: 'TradingPair_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TradingPair';
+                    readonly columns: readonly ['baseAssetId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Asset';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TradingPair';
+                    readonly columns: readonly ['quoteAssetId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Asset';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -1084,6 +1246,10 @@ type ContractBase = Omit<
                 'ADJUSTMENT',
               ];
             };
+            readonly TradingPairStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ACTIVE', 'PAUSED', 'DISABLED'];
+            };
             readonly WalletStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['ACTIVE', 'FROZEN'];
@@ -1115,6 +1281,10 @@ type ContractBase = Omit<
     readonly RefreshToken: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'RefreshToken';
+    };
+    readonly TradingPair: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'TradingPair';
     };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly Wallet: { readonly namespace: 'public' & NamespaceId; readonly model: 'Wallet' };
@@ -1171,6 +1341,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly baseTradingPairs: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TradingPair';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['baseAssetId'];
+                };
+              };
               readonly ledgerAccounts: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1180,6 +1361,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['assetId'];
+                };
+              };
+              readonly quoteTradingPairs: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TradingPair';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['quoteAssetId'];
                 };
               };
               readonly wallets: {
@@ -1473,6 +1665,113 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly TradingPair: {
+            readonly fields: {
+              readonly baseAssetId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly minNotional: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 36; readonly scale: 18 };
+                };
+              };
+              readonly minQuantity: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 36; readonly scale: 18 };
+                };
+              };
+              readonly pricePrecision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly quantityPrecision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly quoteAssetId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly symbol: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly baseAsset: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Asset';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['baseAssetId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly quoteAsset: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Asset';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['quoteAssetId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'TradingPair';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly baseAssetId: { readonly column: 'baseAssetId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly minNotional: { readonly column: 'minNotional' };
+                readonly minQuantity: { readonly column: 'minQuantity' };
+                readonly pricePrecision: { readonly column: 'pricePrecision' };
+                readonly quantityPrecision: { readonly column: 'quantityPrecision' };
+                readonly quoteAssetId: { readonly column: 'quoteAssetId' };
+                readonly status: { readonly column: 'status' };
+                readonly symbol: { readonly column: 'symbol' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly createdAt: {
@@ -1681,6 +1980,14 @@ type ContractBase = Omit<
               { readonly name: 'ADJUSTMENT'; readonly value: 'ADJUSTMENT' },
             ];
           };
+          readonly TradingPairStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'PAUSED'; readonly value: 'PAUSED' },
+              { readonly name: 'DISABLED'; readonly value: 'DISABLED' },
+            ];
+          };
           readonly WalletStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1711,6 +2018,11 @@ type ContractBase = Omit<
             { readonly name: 'TRADE'; readonly value: 'TRADE' },
             { readonly name: 'FEE'; readonly value: 'FEE' },
             { readonly name: 'ADJUSTMENT'; readonly value: 'ADJUSTMENT' },
+          ];
+          readonly TradingPairStatus: readonly [
+            { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+            { readonly name: 'PAUSED'; readonly value: 'PAUSED' },
+            { readonly name: 'DISABLED'; readonly value: 'DISABLED' },
           ];
           readonly WalletStatus: readonly [
             { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
@@ -1801,6 +2113,31 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'RefreshToken';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'TradingPair';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'TradingPair';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

@@ -1,0 +1,395 @@
+[
+  {
+    "id": "table.TradingPair",
+    "label": "Create table \"TradingPair\"",
+    "summary": "Creates table \"TradingPair\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TradingPair"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TradingPair\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TradingPair\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TradingPair\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TradingPair\"",
+        "sql": "CREATE TABLE \"public\".\"TradingPair\" (\n  \"baseAssetId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"minNotional\" numeric(36,18) NOT NULL,\n  \"minQuantity\" numeric(36,18) NOT NULL,\n  \"pricePrecision\" int4 NOT NULL,\n  \"quantityPrecision\" int4 NOT NULL,\n  \"quoteAssetId\" text NOT NULL,\n  \"status\" text DEFAULT 'ACTIVE' NOT NULL,\n  \"symbol\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"TradingPair_status_check_fe77e76c\" CHECK (\"status\" IN ('ACTIVE', 'PAUSED', 'DISABLED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TradingPair\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"TradingPair\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TradingPair\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.TradingPair.TradingPair_baseAssetId_quoteAssetId_key",
+    "label": "Add unique constraint on \"TradingPair\" (baseAssetId, quoteAssetId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "TradingPair_baseAssetId_quoteAssetId_key",
+        "table": "TradingPair"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"TradingPair_baseAssetId_quoteAssetId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TradingPair_baseAssetId_quoteAssetId_key",
+          "public",
+          "\"public\".\"TradingPair\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"TradingPair_baseAssetId_quoteAssetId_key\" on \"TradingPair\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"TradingPair_baseAssetId_quoteAssetId_key\"",
+        "sql": "ALTER TABLE \"public\".\"TradingPair\" ADD CONSTRAINT \"TradingPair_baseAssetId_quoteAssetId_key\" UNIQUE (\"baseAssetId\", \"quoteAssetId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"TradingPair_baseAssetId_quoteAssetId_key\" exists on (baseAssetId, quoteAssetId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "TradingPair_baseAssetId_quoteAssetId_key",
+          "public",
+          "\"public\".\"TradingPair\"",
+          "u",
+          "[\"baseAssetId\",\"quoteAssetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.TradingPair.TradingPair_symbol_key",
+    "label": "Add unique constraint on \"TradingPair\" (symbol)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "TradingPair_symbol_key",
+        "table": "TradingPair"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"TradingPair_symbol_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TradingPair_symbol_key",
+          "public",
+          "\"public\".\"TradingPair\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"TradingPair_symbol_key\" on \"TradingPair\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"TradingPair_symbol_key\"",
+        "sql": "ALTER TABLE \"public\".\"TradingPair\" ADD CONSTRAINT \"TradingPair_symbol_key\" UNIQUE (\"symbol\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"TradingPair_symbol_key\" exists on (symbol)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "TradingPair_symbol_key",
+          "public",
+          "\"public\".\"TradingPair\"",
+          "u",
+          "[\"symbol\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TradingPair.TradingPair_baseAssetId_idx_fd59202c",
+    "label": "Create index \"TradingPair_baseAssetId_idx_fd59202c\" on \"TradingPair\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TradingPair_baseAssetId_idx_fd59202c",
+        "table": "TradingPair"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TradingPair_baseAssetId_idx_fd59202c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TradingPair_baseAssetId_idx_fd59202c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TradingPair_baseAssetId_idx_fd59202c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TradingPair_baseAssetId_idx_fd59202c\"",
+        "sql": "CREATE INDEX \"TradingPair_baseAssetId_idx_fd59202c\" ON \"public\".\"TradingPair\" (\"baseAssetId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TradingPair_baseAssetId_idx_fd59202c\" exists on \"TradingPair\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"TradingPair_baseAssetId_idx_fd59202c\"",
+          "i",
+          "I",
+          "\"public\".\"TradingPair\"",
+          "btree",
+          "[\"baseAssetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TradingPair.TradingPair_quoteAssetId_idx_eb6147b6",
+    "label": "Create index \"TradingPair_quoteAssetId_idx_eb6147b6\" on \"TradingPair\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TradingPair_quoteAssetId_idx_eb6147b6",
+        "table": "TradingPair"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TradingPair_quoteAssetId_idx_eb6147b6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TradingPair_quoteAssetId_idx_eb6147b6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TradingPair_quoteAssetId_idx_eb6147b6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TradingPair_quoteAssetId_idx_eb6147b6\"",
+        "sql": "CREATE INDEX \"TradingPair_quoteAssetId_idx_eb6147b6\" ON \"public\".\"TradingPair\" (\"quoteAssetId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TradingPair_quoteAssetId_idx_eb6147b6\" exists on \"TradingPair\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"TradingPair_quoteAssetId_idx_eb6147b6\"",
+          "i",
+          "I",
+          "\"public\".\"TradingPair\"",
+          "btree",
+          "[\"quoteAssetId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TradingPair.TradingPair_status_idx_e98638ab",
+    "label": "Create index \"TradingPair_status_idx_e98638ab\" on \"TradingPair\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TradingPair_status_idx_e98638ab",
+        "table": "TradingPair"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TradingPair_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TradingPair_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TradingPair_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TradingPair_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"TradingPair_status_idx_e98638ab\" ON \"public\".\"TradingPair\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TradingPair_status_idx_e98638ab\" exists on \"TradingPair\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"TradingPair_status_idx_e98638ab\"",
+          "i",
+          "I",
+          "\"public\".\"TradingPair\"",
+          "btree",
+          "[\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TradingPair.TradingPair_baseAssetId_fkey",
+    "label": "Add foreign key \"TradingPair_baseAssetId_fkey\" on \"TradingPair\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TradingPair_baseAssetId_fkey",
+        "table": "TradingPair"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TradingPair_baseAssetId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TradingPair_baseAssetId_fkey",
+          "public",
+          "\"public\".\"TradingPair\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"TradingPair_baseAssetId_fkey\" on \"TradingPair\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TradingPair_baseAssetId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TradingPair\"\nADD CONSTRAINT \"TradingPair_baseAssetId_fkey\"\nFOREIGN KEY (\"baseAssetId\")\nREFERENCES \"public\".\"Asset\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TradingPair_baseAssetId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "TradingPair_baseAssetId_fkey",
+          "public",
+          "\"public\".\"TradingPair\"",
+          "f",
+          "[\"baseAssetId\"]",
+          "\"public\".\"Asset\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TradingPair.TradingPair_quoteAssetId_fkey",
+    "label": "Add foreign key \"TradingPair_quoteAssetId_fkey\" on \"TradingPair\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TradingPair_quoteAssetId_fkey",
+        "table": "TradingPair"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TradingPair_quoteAssetId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TradingPair_quoteAssetId_fkey",
+          "public",
+          "\"public\".\"TradingPair\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"TradingPair_quoteAssetId_fkey\" on \"TradingPair\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TradingPair_quoteAssetId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TradingPair\"\nADD CONSTRAINT \"TradingPair_quoteAssetId_fkey\"\nFOREIGN KEY (\"quoteAssetId\")\nREFERENCES \"public\".\"Asset\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TradingPair_quoteAssetId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "TradingPair_quoteAssetId_fkey",
+          "public",
+          "\"public\".\"TradingPair\"",
+          "f",
+          "[\"quoteAssetId\"]",
+          "\"public\".\"Asset\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

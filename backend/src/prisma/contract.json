@@ -24,6 +24,10 @@
       "model": "RefreshToken",
       "namespace": "public"
     },
+    "TradingPair": {
+      "model": "TradingPair",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -110,6 +114,23 @@
               {
                 "name": "ADJUSTMENT",
                 "value": "ADJUSTMENT"
+              }
+            ]
+          },
+          "TradingPairStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ACTIVE",
+                "value": "ACTIVE"
+              },
+              {
+                "name": "PAUSED",
+                "value": "PAUSED"
+              },
+              {
+                "name": "DISABLED",
+                "value": "DISABLED"
               }
             ]
           },
@@ -201,6 +222,21 @@
               }
             },
             "relations": {
+              "baseTradingPairs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "baseAssetId"
+                  ]
+                },
+                "to": {
+                  "model": "TradingPair",
+                  "namespace": "public"
+                }
+              },
               "ledgerAccounts": {
                 "cardinality": "1:N",
                 "on": {
@@ -213,6 +249,21 @@
                 },
                 "to": {
                   "model": "LedgerAccount",
+                  "namespace": "public"
+                }
+              },
+              "quoteTradingPairs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "quoteAssetId"
+                  ]
+                },
+                "to": {
+                  "model": "TradingPair",
                   "namespace": "public"
                 }
               },
@@ -695,6 +746,180 @@
               },
               "namespaceId": "public",
               "table": "RefreshToken"
+            }
+          },
+          "TradingPair": {
+            "fields": {
+              "baseAssetId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "minNotional": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              },
+              "minQuantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              },
+              "pricePrecision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantityPrecision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "quoteAssetId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TradingPairStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "symbol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "baseAsset": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "baseAssetId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Asset",
+                  "namespace": "public"
+                }
+              },
+              "quoteAsset": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "quoteAssetId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Asset",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "baseAssetId": {
+                  "column": "baseAssetId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "minNotional": {
+                  "column": "minNotional"
+                },
+                "minQuantity": {
+                  "column": "minQuantity"
+                },
+                "pricePrecision": {
+                  "column": "pricePrecision"
+                },
+                "quantityPrecision": {
+                  "column": "quantityPrecision"
+                },
+                "quoteAssetId": {
+                  "column": "quoteAssetId"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "symbol": {
+                  "column": "symbol"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "TradingPair"
             }
           },
           "User": {
@@ -1520,6 +1745,184 @@
                 }
               ]
             },
+            "TradingPair": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('ACTIVE', 'PAUSED', 'DISABLED')",
+                  "name": "TradingPair_status_check_fe77e76c",
+                  "prefix": "TradingPair_status_check"
+                }
+              ],
+              "columns": {
+                "baseAssetId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "minNotional": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                },
+                "minQuantity": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                },
+                "pricePrecision": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "quantityPrecision": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "quoteAssetId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ACTIVE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TradingPairStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "symbol": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "TradingPair_baseAssetId_idx_fd59202c"
+                  },
+                  "source": {
+                    "columns": [
+                      "baseAssetId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TradingPair"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Asset"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "TradingPair_quoteAssetId_idx_eb6147b6"
+                  },
+                  "source": {
+                    "columns": [
+                      "quoteAssetId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TradingPair"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Asset"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "baseAssetId"
+                  ],
+                  "name": "TradingPair_baseAssetId_idx_fd59202c",
+                  "prefix": "TradingPair_baseAssetId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "quoteAssetId"
+                  ],
+                  "name": "TradingPair_quoteAssetId_idx_eb6147b6",
+                  "prefix": "TradingPair_quoteAssetId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "TradingPair_status_idx_e98638ab",
+                  "prefix": "TradingPair_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "baseAssetId",
+                    "quoteAssetId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "symbol"
+                  ]
+                }
+              ]
+            },
             "User": {
               "columns": {
                 "createdAt": {
@@ -1772,6 +2175,14 @@
                 "ADJUSTMENT"
               ]
             },
+            "TradingPairStatus": {
+              "kind": "valueSet",
+              "values": [
+                "ACTIVE",
+                "PAUSED",
+                "DISABLED"
+              ]
+            },
             "WalletStatus": {
               "kind": "valueSet",
               "values": [
@@ -1785,10 +2196,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3035bc46fad00b3d96b5b89c3e375218ff91365715c71d25f48fa528fb85a1b3"
+    "storageHash": "904f82183b90ba4a77b43fe165fd0e6f53a6bf52795b1a7050b1f51a6aa3620c"
   },
   "execution": {
-    "executionHash": "605327712a7e82a63bbd41b8d37c296793f931dea2ac21c73c46c4c97956e89b",
+    "executionHash": "ca3744e92a50fa92f01af5b04799644700749fd692087312f379f43f97522daf",
     "mutations": {
       "defaults": [
         {
@@ -1864,6 +2275,38 @@
           "ref": {
             "entry": "RefreshToken",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "TradingPair",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "TradingPair",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },

@@ -30,6 +30,12 @@ enum LedgerTransactionStatus {
   REVERSED
 }
 
+enum TradingPairStatus {
+  ACTIVE
+  PAUSED
+  DISABLED
+}
+
 model User {
   id             String             @id @onCreate(uuid())
   email          String             @unique
@@ -58,21 +64,23 @@ model RefreshToken {
 }
 
 model Asset {
-  id             String             @id @onCreate(uuid())
+  id                String             @id @onCreate(uuid())
 
-  name           String
-  symbol         String             @unique
-  decimals       Int                @default(18)
+  name              String
+  symbol            String             @unique
+  decimals          Int                @default(18)
 
-  isActive       Boolean            @default(true)
-  isDepositable  Boolean            @default(true)
-  isWithdrawable Boolean            @default(true)
+  isActive          Boolean            @default(true)
+  isDepositable     Boolean            @default(true)
+  isWithdrawable    Boolean            @default(true)
 
-  createdAt      DateTime           @default(now())
-  updatedAt      temporal.UpdatedAt
+  createdAt         DateTime           @default(now())
+  updatedAt         temporal.UpdatedAt
 
-  wallets        Wallet[]
-  ledgerAccounts LedgerAccount[]
+  wallets           Wallet[]
+  ledgerAccounts    LedgerAccount[]
+  baseTradingPairs  TradingPair[]      @relation("BaseAsset")
+  quoteTradingPairs TradingPair[]      @relation("QuoteAsset")
 }
 
 model Wallet {
@@ -150,4 +158,30 @@ model LedgerEntry {
 
   @@index([ledgerTransactionId])
   @@index([ledgerAccountId, createdAt])
+}
+
+model TradingPair {
+  id                String                @id @onCreate(uuid())
+
+  symbol            String                @unique
+
+  baseAssetId       String
+  quoteAssetId      String
+
+  pricePrecision    Int
+  quantityPrecision Int
+
+  minQuantity       NumericString(36, 18)
+  minNotional       NumericString(36, 18)
+
+  status            TradingPairStatus     @default(ACTIVE)
+
+  createdAt         DateTime              @default(now())
+  updatedAt         temporal.UpdatedAt
+
+  baseAsset         Asset                 @relation("BaseAsset", fields: [baseAssetId], references: [id])
+  quoteAsset        Asset                 @relation("QuoteAsset", fields: [quoteAssetId], references: [id])
+
+  @@unique([baseAssetId, quoteAssetId])
+  @@index([status])
 }

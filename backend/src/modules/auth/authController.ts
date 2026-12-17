@@ -8,6 +8,7 @@ import {
   verifyRefreshToken,
 } from "../../utils/tokens.js";
 import { setAuthCookies } from "../../utils/cookies.js";
+import { registerUserWithWallets } from "../wallet/walletService.js";
 
 const REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60 * 1000;
 
@@ -62,14 +63,13 @@ export const register = async (req: Request, res: Response) => {
 
     if (existingUser) {
       return res.status(409).json({
-        success: false,
         message: "Email already registered",
       });
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
 
-    const user = await db.orm.public.User.create({
+    const user = await registerUserWithWallets({
       name: name.trim(),
       email: normalizedEmail,
       passwordHash,
@@ -81,7 +81,6 @@ export const register = async (req: Request, res: Response) => {
     setAuthCookies(res, accessToken, refreshToken);
 
     return res.status(201).json({
-      success: true,
       message: "Registration successful",
       user: publicUser(user),
     });
@@ -89,7 +88,6 @@ export const register = async (req: Request, res: Response) => {
     console.error("Register error:", error);
 
     return res.status(500).json({
-      success: false,
       message: "Registration failed",
     });
   }
@@ -106,7 +104,6 @@ export const login = async (req: Request, res: Response) => {
       !password
     ) {
       return res.status(400).json({
-        success: false,
         message: "Email and password are required",
       });
     }
@@ -117,7 +114,6 @@ export const login = async (req: Request, res: Response) => {
 
     if (!user) {
       return res.status(401).json({
-        success: false,
         message: "Invalid email or password",
       });
     }
@@ -126,7 +122,6 @@ export const login = async (req: Request, res: Response) => {
 
     if (!isPasswordValid) {
       return res.status(401).json({
-        success: false,
         message: "Invalid email or password",
       });
     }
@@ -137,7 +132,6 @@ export const login = async (req: Request, res: Response) => {
     setAuthCookies(res, accessToken, refreshToken);
 
     return res.status(200).json({
-      success: true,
       message: "Login successful",
       user: publicUser(user),
     });
@@ -145,7 +139,6 @@ export const login = async (req: Request, res: Response) => {
     console.error("Login error:", error);
 
     return res.status(500).json({
-      success: false,
       message: "Login failed",
     });
   }
@@ -157,7 +150,6 @@ export const refresh = async (req: Request, res: Response) => {
 
     if (!refreshToken) {
       return res.status(401).json({
-        success: false,
         message: "Refresh token missing",
       });
     }
@@ -166,7 +158,6 @@ export const refresh = async (req: Request, res: Response) => {
 
     if (!payload || typeof payload.userId !== "string") {
       return res.status(401).json({
-        success: false,
         message: "Invalid refresh token",
       });
     }
@@ -177,7 +168,6 @@ export const refresh = async (req: Request, res: Response) => {
 
     if (!storedToken) {
       return res.status(401).json({
-        success: false,
         message: "Refresh token revoked or invalid",
       });
     }
@@ -188,14 +178,12 @@ export const refresh = async (req: Request, res: Response) => {
       }).delete();
 
       return res.status(401).json({
-        success: false,
         message: "Refresh token expired",
       });
     }
 
     if (storedToken.userId !== payload.userId) {
       return res.status(401).json({
-        success: false,
         message: "Refresh token mismatch",
       });
     }
@@ -206,7 +194,6 @@ export const refresh = async (req: Request, res: Response) => {
 
     if (!user) {
       return res.status(401).json({
-        success: false,
         message: "User not found",
       });
     }
@@ -221,14 +208,12 @@ export const refresh = async (req: Request, res: Response) => {
     setAuthCookies(res, accessToken, newRefreshToken);
 
     return res.status(200).json({
-      success: true,
       message: "Tokens refreshed successfully",
     });
   } catch (error) {
     console.error("Refresh error:", error);
 
     return res.status(401).json({
-      success: false,
       message: "Refresh token invalid or expired",
     });
   }
@@ -240,7 +225,6 @@ export const me = async (req: Request, res: Response) => {
 
     if (typeof userId !== "string") {
       return res.status(401).json({
-        success: false,
         message: "Unauthorized",
       });
     }
@@ -249,20 +233,17 @@ export const me = async (req: Request, res: Response) => {
 
     if (!user) {
       return res.status(404).json({
-        success: false,
         message: "User not found",
       });
     }
 
     return res.status(200).json({
-      success: true,
       user: publicUser(user),
     });
   } catch (error) {
     console.error("Me error:", error);
 
     return res.status(500).json({
-      success: false,
       message: "Failed to fetch user",
     });
   }
@@ -282,14 +263,12 @@ export const logout = async (req: Request, res: Response) => {
     res.clearCookie("refreshToken");
 
     return res.status(200).json({
-      success: true,
       message: "Logout successful",
     });
   } catch (error) {
     console.error("Logout error:", error);
 
     return res.status(500).json({
-      success: false,
       message: "Logout failed",
     });
   }
