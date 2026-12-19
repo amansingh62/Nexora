@@ -1,0 +1,390 @@
+[
+  {
+    "id": "column.public.LedgerTransaction.balanceAfter",
+    "label": "Add column \"balanceAfter\" to \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "balanceAfter",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"balanceAfter\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "balanceAfter"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"balanceAfter\" on \"LedgerTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"balanceAfter\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerTransaction\" ADD COLUMN \"balanceAfter\" numeric(36,18)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"balanceAfter\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "balanceAfter"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"balanceAfter\" on \"LedgerTransaction\""
+        }
+      },
+      {
+        "description": "verify column \"balanceAfter\" has type \"numeric(36,18)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "balanceAfter",
+          "numeric(36,18)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LedgerTransaction.idempotencyKey",
+    "label": "Add column \"idempotencyKey\" to \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "idempotencyKey",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"idempotencyKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "idempotencyKey"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"idempotencyKey\" on \"LedgerTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"idempotencyKey\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerTransaction\" ADD COLUMN \"idempotencyKey\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"idempotencyKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "idempotencyKey"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"idempotencyKey\" on \"LedgerTransaction\""
+        }
+      },
+      {
+        "description": "verify column \"idempotencyKey\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "idempotencyKey",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LedgerTransaction.requestHash",
+    "label": "Add column \"requestHash\" to \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "requestHash",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"requestHash\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "requestHash"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"requestHash\" on \"LedgerTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"requestHash\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerTransaction\" ADD COLUMN \"requestHash\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"requestHash\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "requestHash"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"requestHash\" on \"LedgerTransaction\""
+        }
+      },
+      {
+        "description": "verify column \"requestHash\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "requestHash",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.LedgerTransaction.userId",
+    "label": "Add column \"userId\" to \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "userId",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"userId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "userId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"userId\" on \"LedgerTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"userId\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerTransaction\" ADD COLUMN \"userId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"userId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "userId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"userId\" on \"LedgerTransaction\""
+        }
+      },
+      {
+        "description": "verify column \"userId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerTransaction",
+          "userId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.LedgerTransaction.LedgerTransaction_userId_idempotencyKey_key",
+    "label": "Add unique constraint on \"LedgerTransaction\" (userId, idempotencyKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "LedgerTransaction_userId_idempotencyKey_key",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"LedgerTransaction_userId_idempotencyKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerTransaction_userId_idempotencyKey_key",
+          "public",
+          "\"public\".\"LedgerTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"LedgerTransaction_userId_idempotencyKey_key\" on \"LedgerTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"LedgerTransaction_userId_idempotencyKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerTransaction\" ADD CONSTRAINT \"LedgerTransaction_userId_idempotencyKey_key\" UNIQUE (\"userId\", \"idempotencyKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"LedgerTransaction_userId_idempotencyKey_key\" exists on (userId, idempotencyKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "LedgerTransaction_userId_idempotencyKey_key",
+          "public",
+          "\"public\".\"LedgerTransaction\"",
+          "u",
+          "[\"userId\",\"idempotencyKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LedgerTransaction.LedgerTransaction_userId_idx_a489d58a",
+    "label": "Create index \"LedgerTransaction_userId_idx_a489d58a\" on \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LedgerTransaction_userId_idx_a489d58a",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LedgerTransaction_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerTransaction_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LedgerTransaction_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LedgerTransaction_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"LedgerTransaction_userId_idx_a489d58a\" ON \"public\".\"LedgerTransaction\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LedgerTransaction_userId_idx_a489d58a\" exists on \"LedgerTransaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerTransaction_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"LedgerTransaction\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LedgerTransaction.LedgerTransaction_userId_fkey",
+    "label": "Add foreign key \"LedgerTransaction_userId_fkey\" on \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LedgerTransaction_userId_fkey",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LedgerTransaction_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerTransaction_userId_fkey",
+          "public",
+          "\"public\".\"LedgerTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LedgerTransaction_userId_fkey\" on \"LedgerTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LedgerTransaction_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerTransaction\"\nADD CONSTRAINT \"LedgerTransaction_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LedgerTransaction_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LedgerTransaction_userId_fkey",
+          "public",
+          "\"public\".\"LedgerTransaction\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -20,6 +20,10 @@
       "model": "LedgerTransaction",
       "namespace": "public"
     },
+    "MarketCandle": {
+      "model": "MarketCandle",
+      "namespace": "public"
+    },
     "RefreshToken": {
       "model": "RefreshToken",
       "namespace": "public"
@@ -51,6 +55,10 @@
               {
                 "name": "USER_LOCKED",
                 "value": "USER_LOCKED"
+              },
+              {
+                "name": "SYSTEM",
+                "value": "SYSTEM"
               }
             ]
           },
@@ -564,6 +572,17 @@
           },
           "LedgerTransaction": {
             "fields": {
+              "balanceAfter": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -588,8 +607,22 @@
                   "kind": "scalar"
                 }
               },
+              "idempotencyKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "referenceId": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "requestHash": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -620,6 +653,13 @@
                   "namespaceId": "public",
                   "plane": "domain"
                 }
+              },
+              "userId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -637,10 +677,29 @@
                   "model": "LedgerEntry",
                   "namespace": "public"
                 }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
+                "balanceAfter": {
+                  "column": "balanceAfter"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -650,18 +709,225 @@
                 "id": {
                   "column": "id"
                 },
+                "idempotencyKey": {
+                  "column": "idempotencyKey"
+                },
                 "referenceId": {
                   "column": "referenceId"
+                },
+                "requestHash": {
+                  "column": "requestHash"
                 },
                 "status": {
                   "column": "status"
                 },
                 "type": {
                   "column": "type"
+                },
+                "userId": {
+                  "column": "userId"
                 }
               },
               "namespaceId": "public",
               "table": "LedgerTransaction"
+            }
+          },
+          "MarketCandle": {
+            "fields": {
+              "close": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              },
+              "closeTime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "high": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "interval": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "low": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              },
+              "open": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              },
+              "openTime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "quoteVolume": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              },
+              "trades": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tradingPairId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "volume": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              }
+            },
+            "relations": {
+              "tradingPair": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tradingPairId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "TradingPair",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "close": {
+                  "column": "close"
+                },
+                "closeTime": {
+                  "column": "closeTime"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "high": {
+                  "column": "high"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "interval": {
+                  "column": "interval"
+                },
+                "low": {
+                  "column": "low"
+                },
+                "open": {
+                  "column": "open"
+                },
+                "openTime": {
+                  "column": "openTime"
+                },
+                "quoteVolume": {
+                  "column": "quoteVolume"
+                },
+                "trades": {
+                  "column": "trades"
+                },
+                "tradingPairId": {
+                  "column": "tradingPairId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "volume": {
+                  "column": "volume"
+                }
+              },
+              "namespaceId": "public",
+              "table": "MarketCandle"
             }
           },
           "RefreshToken": {
@@ -887,6 +1153,21 @@
                   "namespace": "public"
                 }
               },
+              "marketCandles": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tradingPairId"
+                  ]
+                },
+                "to": {
+                  "model": "MarketCandle",
+                  "namespace": "public"
+                }
+              },
               "quoteAsset": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1014,6 +1295,21 @@
                 },
                 "to": {
                   "model": "LedgerAccount",
+                  "namespace": "public"
+                }
+              },
+              "ledgerTransactions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "LedgerTransaction",
                   "namespace": "public"
                 }
               },
@@ -1318,8 +1614,8 @@
             "LedgerAccount": {
               "checks": [
                 {
-                  "expression": "\"type\" IN ('USER_AVAILABLE', 'USER_LOCKED')",
-                  "name": "LedgerAccount_type_check_4ab61956",
+                  "expression": "\"type\" IN ('USER_AVAILABLE', 'USER_LOCKED', 'SYSTEM')",
+                  "name": "LedgerAccount_type_check_0dc4aeed",
                   "prefix": "LedgerAccount_type_check"
                 }
               ],
@@ -1603,6 +1899,15 @@
                 }
               ],
               "columns": {
+                "balanceAfter": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1625,10 +1930,20 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "idempotencyKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "referenceId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "requestHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "status": {
                   "codecId": "pg/text@1",
@@ -1655,9 +1970,34 @@
                     "namespaceId": "public",
                     "plane": "storage"
                   }
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "LedgerTransaction_userId_idx_a489d58a"
+                  },
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "LedgerTransaction"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
@@ -1675,6 +2015,14 @@
                   "name": "LedgerTransaction_type_createdAt_idx_00d94001",
                   "prefix": "LedgerTransaction_type_createdAt_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "LedgerTransaction_userId_idx_a489d58a",
+                  "prefix": "LedgerTransaction_userId_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -1686,6 +2034,166 @@
                 {
                   "columns": [
                     "referenceId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "idempotencyKey"
+                  ]
+                }
+              ]
+            },
+            "MarketCandle": {
+              "columns": {
+                "close": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                },
+                "closeTime": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "high": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "interval": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "low": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                },
+                "open": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                },
+                "openTime": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                },
+                "quoteVolume": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                },
+                "trades": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "tradingPairId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "volume": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 36,
+                    "scale": 18
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "MarketCandle_tradingPairId_idx_6cc0b4fa"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tradingPairId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MarketCandle"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TradingPair"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tradingPairId"
+                  ],
+                  "name": "MarketCandle_tradingPairId_idx_6cc0b4fa",
+                  "prefix": "MarketCandle_tradingPairId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tradingPairId",
+                    "interval",
+                    "openTime"
                   ]
                 }
               ]
@@ -2191,7 +2699,8 @@
               "kind": "valueSet",
               "values": [
                 "USER_AVAILABLE",
-                "USER_LOCKED"
+                "USER_LOCKED",
+                "SYSTEM"
               ]
             },
             "LedgerEntrySide": {
@@ -2242,10 +2751,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a04d22588611cf7f10fca2a5181c9dbc4e50c5d0035148f14692df82133b1309"
+    "storageHash": "047b1b72e34e16cf80324863497f085d31fa3adec1a62307c4ff2ac252861967"
   },
   "execution": {
-    "executionHash": "ca3744e92a50fa92f01af5b04799644700749fd692087312f379f43f97522daf",
+    "executionHash": "1d5b57b953c06bc78cb07901f35a9c6225510c7ae9fff6865d4ff186b6e028d1",
     "mutations": {
       "defaults": [
         {
@@ -2310,6 +2819,38 @@
           "ref": {
             "entry": "LedgerTransaction",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "MarketCandle",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "MarketCandle",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },

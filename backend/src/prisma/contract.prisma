@@ -7,6 +7,7 @@ enum WalletStatus {
 enum LedgerAccountType {
   USER_AVAILABLE
   USER_LOCKED
+  SYSTEM
 }
 
 enum LedgerTransactionType {
@@ -49,6 +50,7 @@ model User {
 
   wallets        Wallet[]
   ledgerAccounts LedgerAccount[]
+  ledgerTransactions LedgerTransaction[]
 }
 
 model RefreshToken {
@@ -125,18 +127,26 @@ model LedgerAccount {
 }
 
 model LedgerTransaction {
-  id          String                  @id @onCreate(uuid())
+  id             String                  @id @onCreate(uuid())
 
-  referenceId String                  @unique
-  type        LedgerTransactionType
-  status      LedgerTransactionStatus @default(POSTED)
+  referenceId    String                  @unique
+  idempotencyKey String?
+  requestHash    String?
+  userId         String?
+  balanceAfter   NumericString(36, 18)?
 
-  description String?
+  type           LedgerTransactionType
+  status         LedgerTransactionStatus @default(POSTED)
 
-  createdAt   DateTime                @default(now())
+  description    String?
 
-  entries     LedgerEntry[]
+  createdAt      DateTime                @default(now())
 
+  entries        LedgerEntry[]
+
+  user           User?                   @relation(fields: [userId], references: [id])
+
+  @@unique([userId, idempotencyKey])
   @@index([type, createdAt])
   @@index([createdAt])
 }
@@ -185,6 +195,36 @@ model TradingPair {
   baseAsset         Asset                 @relation("BaseAsset", fields: [baseAssetId], references: [id])
   quoteAsset        Asset                 @relation("QuoteAsset", fields: [quoteAssetId], references: [id])
 
+  marketCandles MarketCandle[]
+
   @@unique([baseAssetId, quoteAssetId])
   @@index([status])
+}
+
+model MarketCandle {
+  id            String                @id @onCreate(uuid())
+
+  tradingPairId String
+  interval      String
+
+  openTime      BigInt
+  closeTime     BigInt
+
+  open          NumericString(36, 18)
+  high          NumericString(36, 18)
+  low           NumericString(36, 18)
+  close         NumericString(36, 18)
+
+  volume        NumericString(36, 18)
+  quoteVolume   NumericString(36, 18)
+
+  trades        Int
+
+  createdAt     DateTime              @default(now())
+  updatedAt     temporal.UpdatedAt
+
+  tradingPair   TradingPair           @relation(fields: [tradingPairId], references: [id], onDelete: Cascade)
+
+  @@unique([tradingPairId, interval, openTime])
+  @@index([tradingPairId, interval, openTime])
 }

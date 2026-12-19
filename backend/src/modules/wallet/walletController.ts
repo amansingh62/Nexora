@@ -1,25 +1,17 @@
 import type { Request, Response } from "express";
 import Decimal from "decimal.js";
 import { db } from "../../prisma/db.js";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 
 export const getWallets = async (req: Request, res: Response) => {
   try {
     const userId = req.userId;
 
-    const wallets = await db.orm.public.Wallet.where({ userId }).all();
-
-    const assets = await db.orm.public.Asset.all();
-
-    const assetMap = new Map(assets.map((asset) => [asset.id, asset]));
+    const wallets = await db.orm.public.Wallet.where({ userId })
+      .include("asset")
+      .all();
 
     const result = wallets.map((wallet) => {
-      const asset = assetMap.get(wallet.assetId);
-
-      if (!asset) {
-        throw new Error(`Asset not found for wallet ${wallet.id}`);
-      }
-
       const available = new Decimal(wallet.available);
       const locked = new Decimal(wallet.locked);
 
@@ -28,10 +20,10 @@ export const getWallets = async (req: Request, res: Response) => {
       return {
         id: wallet.id,
         asset: {
-          id: asset.id,
-          name: asset.name,
-          symbol: asset.symbol,
-          decimals: asset.decimals,
+          id: wallet.asset.id,
+          name: wallet.asset.name,
+          symbol: wallet.asset.symbol,
+          decimals: wallet.asset.decimals,
         },
         available: available.toString(),
         locked: locked.toString(),
@@ -240,6 +232,7 @@ export const deposit = async (req: Request, res: Response) => {
     const { symbol, amount } = req.body;
 
     if (
+      !userId ||
       typeof symbol !== "string" ||
       !symbol.trim() ||
       typeof amount !== "string" ||
@@ -250,7 +243,19 @@ export const deposit = async (req: Request, res: Response) => {
       });
     }
 
-    const normalizedSymbol = symbol.toUpperCase();
+    const idempotencyKey = req.get("Idempotency-Key")?.trim();
+
+    if (
+      !idempotencyKey ||
+      idempotencyKey.length < 8 ||
+      idempotencyKey.length > 128
+    ) {
+      return res.status(400).json({
+        message: "A valid Idempotency-Key header is required",
+      });
+    }
+
+    const normalizedSymbol = symbol.trim().toUpperCase();
     const depositAmount = new Decimal(amount);
 
     if (!depositAmount.isFinite() || depositAmount.lte(0)) {
@@ -259,68 +264,127 @@ export const deposit = async (req: Request, res: Response) => {
       });
     }
 
-    const asset = await db.orm.public.Asset.where({
-      symbol: normalizedSymbol,
-    }).first();
+    const integerDigits =
+      depositAmount.abs().toFixed().split(".")[0]?.length ?? 0;
 
-    if (!asset) {
-      return res.status(404).json({
-        message: "Asset not found",
-      });
-    }
-
-    const decimalPlaces = amount.split(".")[1]?.length ?? 0;
-
-    if (decimalPlaces > asset.decimals) {
+    if (integerDigits > 18) {
       return res.status(400).json({
-        message: `Maximum precision for ${asset.symbol} is ${asset.decimals}`,
+        message: "Amount exceeds the supported maximum",
       });
     }
 
-    const wallet = await db.orm.public.Wallet.where({
-      userId,
-      assetId: asset.id,
-    }).first();
-
-    if (!wallet) {
-      return res.status(404).json({
-        message: "Wallet not found",
-      });
-    }
-
-    if (wallet.status !== "ACTIVE") {
-      return res.status(403).json({
-        message: "Wallet is frozen or inactive",
-      });
-    }
-
-    const userAvailableAccount = await db.orm.public.LedgerAccount.where({
-      userId,
-      assetId: asset.id,
-      type: "USER_AVAILABLE",
-    }).first();
-
-    if (!userAvailableAccount) {
-      return res.status(500).json({
-        message: "User available ledger account not found",
-      });
-    }
+    const requestHash = createHash("sha256")
+      .update(
+        JSON.stringify({
+          operation: "DEPOSIT",
+          symbol: normalizedSymbol,
+          amount: depositAmount.toFixed(),
+        }),
+      )
+      .digest("hex");
 
     const referenceId = `DEP_${randomUUID()}`;
 
     const result = await db.transaction(async (tx) => {
-      let clearingAccount = await tx.orm.public.LedgerAccount.where({
+      const user = await tx.orm.public.User.where({
+        id: userId,
+      })
+        .forNoKeyUpdate()
+        .first();
+
+      if (!user) {
+        return {
+          error: "USER_NOT_FOUND" as const,
+        };
+      }
+
+      const existingTransaction = await tx.orm.public.LedgerTransaction.where({
+        userId,
+        idempotencyKey,
+      }).first();
+
+      if (existingTransaction) {
+        if (
+          existingTransaction.requestHash !== requestHash ||
+          existingTransaction.type !== "DEPOSIT"
+        ) {
+          return {
+            error: "IDEMPOTENCY_CONFLICT" as const,
+          };
+        }
+
+        return {
+          replayed: true as const,
+          transactionId: existingTransaction.id,
+          referenceId: existingTransaction.referenceId,
+          availableBalance: existingTransaction.balanceAfter,
+          createdAt: existingTransaction.createdAt,
+        };
+      }
+
+      const asset = await tx.orm.public.Asset.where({
+        symbol: normalizedSymbol,
+      }).first();
+
+      if (!asset) {
+        return {
+          error: "ASSET_NOT_FOUND" as const,
+        };
+      }
+
+      if (!asset.isActive || !asset.isDepositable) {
+        return {
+          error: "ASSET_NOT_DEPOSITABLE" as const,
+        };
+      }
+
+      const decimalPlaces = depositAmount.decimalPlaces();
+
+      if (decimalPlaces > asset.decimals) {
+        return {
+          error: "INVALID_PRECISION" as const,
+          decimals: asset.decimals,
+          symbol: asset.symbol,
+        };
+      }
+
+      const wallet = await tx.orm.public.Wallet.where({
+        userId,
+        assetId: asset.id,
+      })
+        .forUpdate()
+        .first();
+
+      if (!wallet) {
+        return {
+          error: "WALLET_NOT_FOUND" as const,
+        };
+      }
+
+      if (wallet.status !== "ACTIVE") {
+        return {
+          error: "WALLET_INACTIVE" as const,
+        };
+      }
+
+      const userAvailableAccount = await tx.orm.public.LedgerAccount.where({
+        userId,
+        assetId: asset.id,
+        type: "USER_AVAILABLE",
+      }).first();
+
+      if (!userAvailableAccount) {
+        throw new Error("User available ledger account not found");
+      }
+
+      const clearingAccount = await tx.orm.public.LedgerAccount.where({
         code: "SYSTEM:DEPOSIT_CLEARING",
         assetId: asset.id,
+        type: "SYSTEM",
       }).first();
 
       if (!clearingAccount) {
-        clearingAccount = await tx.orm.public.LedgerAccount.create({
-          code: "SYSTEM:DEPOSIT_CLEARING",
-          assetId: asset.id,
-          type: "USER_AVAILABLE",
-          userId: null,
-        });
+        throw new Error("System deposit clearing account not found");
       }
 
       const newAvailable = new Decimal(wallet.available)
@@ -329,9 +393,13 @@ export const deposit = async (req: Request, res: Response) => {
 
       const ledgerTransaction = await tx.orm.public.LedgerTransaction.create({
         referenceId,
+        idempotencyKey,
+        requestHash,
+        userId,
+        balanceAfter: newAvailable,
         type: "DEPOSIT",
         status: "POSTED",
-        description: `Simulated deposit of ${amount} ${asset.symbol}`,
+        description: `Simulated deposit of ${depositAmount.toString()} ${asset.symbol}`,
       });
 
       await tx.orm.public.LedgerEntry.create({
@@ -355,6 +423,7 @@ export const deposit = async (req: Request, res: Response) => {
       });
 
       return {
+        replayed: false as const,
         transactionId: ledgerTransaction.id,
         referenceId: ledgerTransaction.referenceId,
         availableBalance: newAvailable,
@@ -362,12 +431,55 @@ export const deposit = async (req: Request, res: Response) => {
       };
     });
 
+    if ("error" in result) {
+      switch (result.error) {
+        case "USER_NOT_FOUND":
+          return res.status(404).json({
+            message: "User not found",
+          });
+
+        case "IDEMPOTENCY_CONFLICT":
+          return res.status(409).json({
+            message: "Idempotency key already used with a different request",
+          });
+
+        case "ASSET_NOT_FOUND":
+          return res.status(404).json({
+            message: "Asset not found",
+          });
+
+        case "ASSET_NOT_DEPOSITABLE":
+          return res.status(403).json({
+            message: "Deposits are currently unavailable for this asset",
+          });
+
+        case "INVALID_PRECISION":
+          return res.status(400).json({
+            message: `Maximum precision for ${result.symbol} is ${result.decimals}`,
+          });
+
+        case "WALLET_NOT_FOUND":
+          return res.status(404).json({
+            message: "Wallet not found",
+          });
+
+        case "WALLET_INACTIVE":
+          return res.status(403).json({
+            message: "Wallet is frozen or inactive",
+          });
+      }
+    }
+
+    if (result.availableBalance === null) {
+      throw new Error("Transaction balance snapshot is missing");
+    }
+
     return res.status(201).json({
       message: "Deposit successful",
       data: {
         transactionId: result.transactionId,
         referenceId: result.referenceId,
-        symbol: asset.symbol,
+        symbol: normalizedSymbol,
         amount: depositAmount.toString(),
         status: "POSTED",
         availableBalance: result.availableBalance,
@@ -382,4 +494,3 @@ export const deposit = async (req: Request, res: Response) => {
     });
   }
 };
-

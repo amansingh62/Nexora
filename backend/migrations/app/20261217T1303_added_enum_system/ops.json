@@ -1,0 +1,296 @@
+[
+  {
+    "id": "dropCheckConstraint.LedgerAccount.LedgerAccount_type_check_4ab61956",
+    "label": "Drop check constraint \"LedgerAccount_type_check_4ab61956\" on \"LedgerAccount\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "LedgerAccount_type_check_4ab61956",
+        "table": "LedgerAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"LedgerAccount_type_check_4ab61956\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerAccount_type_check_4ab61956",
+          "public",
+          "\"public\".\"LedgerAccount\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"LedgerAccount_type_check_4ab61956\" on \"LedgerAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"LedgerAccount_type_check_4ab61956\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerAccount\" DROP CONSTRAINT \"LedgerAccount_type_check_4ab61956\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"LedgerAccount_type_check_4ab61956\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerAccount_type_check_4ab61956",
+          "public",
+          "\"public\".\"LedgerAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"LedgerAccount_type_check_4ab61956\" on \"LedgerAccount\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MarketCandle",
+    "label": "Create table \"MarketCandle\"",
+    "summary": "Creates table \"MarketCandle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MarketCandle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MarketCandle\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarketCandle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MarketCandle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MarketCandle\"",
+        "sql": "CREATE TABLE \"public\".\"MarketCandle\" (\n  \"close\" numeric(36,18) NOT NULL,\n  \"closeTime\" int8 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"high\" numeric(36,18) NOT NULL,\n  \"id\" text NOT NULL,\n  \"interval\" text NOT NULL,\n  \"low\" numeric(36,18) NOT NULL,\n  \"open\" numeric(36,18) NOT NULL,\n  \"openTime\" int8 NOT NULL,\n  \"quoteVolume\" numeric(36,18) NOT NULL,\n  \"trades\" int4 NOT NULL,\n  \"tradingPairId\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"volume\" numeric(36,18) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MarketCandle\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MarketCandle\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MarketCandle\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.LedgerAccount.LedgerAccount_type_check_0dc4aeed",
+    "label": "Add check constraint \"LedgerAccount_type_check_0dc4aeed\" on \"LedgerAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "LedgerAccount_type_check_0dc4aeed",
+        "table": "LedgerAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"LedgerAccount_type_check_0dc4aeed\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerAccount_type_check_0dc4aeed",
+          "public",
+          "\"public\".\"LedgerAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"LedgerAccount_type_check_0dc4aeed\" on \"LedgerAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"LedgerAccount_type_check_0dc4aeed\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerAccount\" ADD CONSTRAINT \"LedgerAccount_type_check_0dc4aeed\" CHECK (\"type\" IN ('USER_AVAILABLE', 'USER_LOCKED', 'SYSTEM'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"LedgerAccount_type_check_0dc4aeed\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "LedgerAccount_type_check_0dc4aeed",
+          "public",
+          "\"public\".\"LedgerAccount\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.MarketCandle.MarketCandle_tradingPairId_interval_openTime_key",
+    "label": "Add unique constraint on \"MarketCandle\" (tradingPairId, interval, openTime)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "MarketCandle_tradingPairId_interval_openTime_key",
+        "table": "MarketCandle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MarketCandle_tradingPairId_interval_openTime_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarketCandle_tradingPairId_interval_openTime_key",
+          "public",
+          "\"public\".\"MarketCandle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MarketCandle_tradingPairId_interval_openTime_key\" on \"MarketCandle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"MarketCandle_tradingPairId_interval_openTime_key\"",
+        "sql": "ALTER TABLE \"public\".\"MarketCandle\" ADD CONSTRAINT \"MarketCandle_tradingPairId_interval_openTime_key\" UNIQUE (\"tradingPairId\", \"interval\", \"openTime\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"MarketCandle_tradingPairId_interval_openTime_key\" exists on (tradingPairId, interval, openTime)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "MarketCandle_tradingPairId_interval_openTime_key",
+          "public",
+          "\"public\".\"MarketCandle\"",
+          "u",
+          "[\"tradingPairId\",\"interval\",\"openTime\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MarketCandle.MarketCandle_tradingPairId_idx_6cc0b4fa",
+    "label": "Create index \"MarketCandle_tradingPairId_idx_6cc0b4fa\" on \"MarketCandle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MarketCandle_tradingPairId_idx_6cc0b4fa",
+        "table": "MarketCandle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MarketCandle_tradingPairId_idx_6cc0b4fa\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarketCandle_tradingPairId_idx_6cc0b4fa\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MarketCandle_tradingPairId_idx_6cc0b4fa\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MarketCandle_tradingPairId_idx_6cc0b4fa\"",
+        "sql": "CREATE INDEX \"MarketCandle_tradingPairId_idx_6cc0b4fa\" ON \"public\".\"MarketCandle\" (\"tradingPairId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MarketCandle_tradingPairId_idx_6cc0b4fa\" exists on \"MarketCandle\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MarketCandle_tradingPairId_idx_6cc0b4fa\"",
+          "i",
+          "I",
+          "\"public\".\"MarketCandle\"",
+          "btree",
+          "[\"tradingPairId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MarketCandle.MarketCandle_tradingPairId_fkey",
+    "label": "Add foreign key \"MarketCandle_tradingPairId_fkey\" on \"MarketCandle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MarketCandle_tradingPairId_fkey",
+        "table": "MarketCandle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MarketCandle_tradingPairId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarketCandle_tradingPairId_fkey",
+          "public",
+          "\"public\".\"MarketCandle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MarketCandle_tradingPairId_fkey\" on \"MarketCandle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MarketCandle_tradingPairId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MarketCandle\"\nADD CONSTRAINT \"MarketCandle_tradingPairId_fkey\"\nFOREIGN KEY (\"tradingPairId\")\nREFERENCES \"public\".\"TradingPair\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MarketCandle_tradingPairId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MarketCandle_tradingPairId_fkey",
+          "public",
+          "\"public\".\"MarketCandle\"",
+          "f",
+          "[\"tradingPairId\"]",
+          "\"public\".\"TradingPair\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
